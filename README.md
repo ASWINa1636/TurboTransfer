@@ -2,8 +2,6 @@
   <img src="assets/branding/logo-lockup-dark.png" alt="TurboTransfer" width="420">
 </p>
 
-# TurboTransfer (`v1.0.0-rc.2`)
-
 TurboTransfer is a lightweight, offline Windows/Linux file-transfer application with a C++20 native data path and a Python Tkinter/ttk desktop interface. The Python layer controls planning, progress, and lifecycle only; file payload bytes stay strictly in native C++ memory.
 
 The engine keeps memory bounded (`~6–13 MiB` native RSS even across `10 GiB` transfers), writes sequentially, flushes and closes explicitly, validates resumable checkpoints, verifies contents on request, and never silently replaces an existing destination. Experimental strategies remain opt-in until target-device evidence justifies promotion.
