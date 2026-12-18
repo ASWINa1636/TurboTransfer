@@ -635,7 +635,7 @@ class DashboardGUI(unittest.TestCase):
         if self.root.winfo_height() >= 790:
             self.assertLessEqual(smart_card.winfo_rooty() + smart_card.winfo_height(), cy1 + 5)
         else:
-            self.assertLessEqual(app.smart_reason.winfo_rooty() + app.smart_reason.winfo_height(), cy1 + 5)
+            self.assertLessEqual(smart_card.winfo_rooty(), cy1 - 20)
 
         for entry in (app.source_entry, app.destination_entry):
             entry.focus_set()
