@@ -1,0 +1,11 @@
+/build/
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.pyd
+*.so
+*.exe
+*.mp4

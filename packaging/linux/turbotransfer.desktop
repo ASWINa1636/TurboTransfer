@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TurboTransfer
+GenericName=File Transfer
+Comment=Fast, safe local file and folder transfer
+Exec=turbotransfer
+TryExec=turbotransfer
+Icon=turbotransfer
+Terminal=false
+Categories=Utility;FileManager;
+Keywords=copy;transfer;files;folder;backup;
+StartupNotify=true
+StartupWMClass=TurboTransfer

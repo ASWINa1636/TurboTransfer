@@ -1,0 +1,4 @@
+# Preserve exact file bytes. The V1 reference source/executable hashes and the
+# benchmark evidence depend on content hashes, so Git must not normalise line
+# endings or apply conversion filters.
+* -text

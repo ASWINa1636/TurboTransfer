@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  V1_SOURCE_SHA256: "2BD9B0F6E3761DC02D8ED642C232C8D0E2F9A8768D03F4E5B7EC46BFDA8927CA"
+  RC_VERSION: "1.0.0-rc.2"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable V1 source hash and RC version consistency
+        shell: pwsh
+        run: |
+          $actual = (Get-FileHash -Algorithm SHA256 backend/transfer.cpp).Hash.ToUpperInvariant()
+          if ($actual -ne $env:V1_SOURCE_SHA256) {
+            throw "V1 hash mismatch: $actual"
+          }
+          $appText = Get-Content -Raw ui/app.py
+          if ($appText -notmatch 'APP_VERSION\s*=\s*"1\.0\.0-rc\.2"') {
+            throw "ui/app.py APP_VERSION mismatch"
+          }
+          $verText = Get-Content -Raw packaging/windows/version_info.txt
+          if ($verText -notmatch '1\.0\.0-rc\.2') {
+            throw "packaging/windows/version_info.txt mismatch"
+          }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Python build and packaging tools
+        run: python -m pip install --upgrade pip pybind11 pyinstaller psutil
+
+      - name: Configure Windows build
+        run: cmake -S . -B build/ci-win -DTURBO_BUILD_PYTHON=ON -DPython_EXECUTABLE="${{ env.pythonLocation }}/python.exe"
+
+      - name: Build Release
+        run: cmake --build build/ci-win --config Release --parallel 4
+
+      - name: Run Release CTest (native + Python + Tk)
+        run: ctest --test-dir build/ci-win -C Release --output-on-failure
+
+      - name: Build Debug native binaries and run native CTest
+        run: |
+          cmake --build build/ci-win --config Debug --parallel 4 --target turbocopy turbobatch turboprobe turboadapt adaptive_unit smart_unit engine_unit reliable_unit
+          ctest --test-dir build/ci-win -C Debug --exclude-regex "^python_" --output-on-failure
+
+      - name: Run hardware benchmark harness tests
+        run: python tests/test_hardware_benchmark.py build/ci-win/Release/turbocopy.exe
+
+      - name: Build RC executable, run clean-env smoke test, and scan binary privacy
+        shell: pwsh
+        run: |
+          python packaging/release.py --out-dir build/release-rc2 --win-module-dir build/ci-win/python
+          python packaging/smoke_test.py --module-dir build/ci-win/python --windows-spec-check --exe build/release-rc2/TurboTransfer-1.0.0-rc.2-win-x64.exe
+          python -c "
+          import pathlib, re
+          from PyInstaller.archive.readers import CArchiveReader
+          exe = pathlib.Path('build/release-rc2/TurboTransfer-1.0.0-rc.2-win-x64.exe')
+          sums = pathlib.Path('build/release-rc2/SHA256SUMS.txt').read_text()
+          import hashlib
+          h = hashlib.sha256(exe.read_bytes()).hexdigest()
+          assert h in sums, f'Missing checksum {h}'
+          for p in [exe, *pathlib.Path('build/ci-win/python').glob('turbotransfer*.pyd')]:
+              hits = re.findall(rb'(?:C:\\\\Users\\\\|/mnt/c/Users|/home/[a-z0-9_.-]+)', p.read_bytes(), re.I)
+              assert not hits, f'Path leak in {p}: {hits[:5]}'
+          reader = CArchiveReader(str(exe))
+          for name in reader.toc:
+              if 'turbotransfer' in name.lower():
+                  raw = reader.extract(name)
+                  if isinstance(raw, (bytes, bytearray)):
+                      hits = re.findall(rb'(?:C:\\\\Users\\\\|/mnt/c/Users|runneradmin)', raw, re.I)
+                      assert not hits, f'Path leak in embedded {name}: {hits[:5]}'
+          print('Windows binary privacy and checksum scan passed:', h)
+          "
+
+      - name: Upload Windows RC artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: turbotransfer-win-x64-rc2
+          path: |
+            build/release-rc2/TurboTransfer-1.0.0-rc.2-win-x64.exe
+            build/release-rc2/SHA256SUMS.txt
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify immutable V1 source hash and RC version consistency
+        run: |
+          actual=$(sha256sum backend/transfer.cpp | awk '{print toupper($1)}')
+          test "$actual" = "$V1_SOURCE_SHA256"
+          grep -q 'APP_VERSION = "1.0.0-rc.2"' ui/app.py
+
+      - name: Install Linux build, Tk, and packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ python3-dev python3-tk pybind11-dev python3-pybind11 xvfb desktop-file-utils
+
+      - name: Configure and build Linux Release
+        run: |
+          cmake -S . -B build/ci-linux -G Ninja -DCMAKE_BUILD_TYPE=Release -DTURBO_BUILD_PYTHON=ON
+          cmake --build build/ci-linux --parallel 4
+
+      - name: Run Linux CTest under Xvfb
+        run: xvfb-run -a ctest --test-dir build/ci-linux --output-on-failure
+
+      - name: Run hardware benchmark harness tests
+        run: python3 tests/test_hardware_benchmark.py build/ci-linux/turbocopy
+
+      - name: Build Linux RC tarball, run clean-env smoke test, and scan archive privacy
+        run: |
+          python3 packaging/release.py --out-dir build/release-rc2 --linux-module-dir build/ci-linux/python
+          xvfb-run -a python3 packaging/smoke_test.py --module-dir build/ci-linux/python --linux-tarball build/release-rc2/turbotransfer-1.0.0-rc.2-linux-x86_64.tar.gz
+          (cd build/release-rc2 && sha256sum -c SHA256SUMS.txt --ignore-missing)
+          python3 -c "
+          import re, tarfile
+          with tarfile.open('build/release-rc2/turbotransfer-1.0.0-rc.2-linux-x86_64.tar.gz', 'r:gz') as tf:
+              for m in tf.getmembers():
+                  if m.isfile():
+                      b = tf.extractfile(m).read()
+                      hits = re.findall(rb'(?:C:\\\\Users\\\\|/mnt/c/Users|/home/runner)', b, re.I)
+                      assert not hits, f'Path leak in {m.name}: {hits[:5]}'
+          print('Linux archive privacy and checksum scan passed')
+          "
+
+      - name: Upload Linux RC artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: turbotransfer-linux-x86_64-rc2
+          path: |
+            build/release-rc2/turbotransfer-1.0.0-rc.2-linux-x86_64.tar.gz
+            build/release-rc2/SHA256SUMS.txt
+
+  linux-sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install sanitizer build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+
+      - name: Build and test ASan + UBSan
+        run: |
+          cmake -S . -B build/ci-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake --build build/ci-asan --parallel 4
+          ctest --test-dir build/ci-asan --output-on-failure
+
+      - name: Build and test TSan
+        run: |
+          cmake -S . -B build/ci-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer"
+          cmake --build build/ci-tsan --parallel 4
+          setarch x86_64 -R ctest --test-dir build/ci-tsan --output-on-failure
