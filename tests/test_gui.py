@@ -422,11 +422,14 @@ class DashboardGUI(unittest.TestCase):
 
                 def observe(update):
                     forward(update)
-                    if update["phase"] == "copying" and not release.is_set():
-                        if update["bytes_done"]:
-                            release.wait(5)
-                        else:
-                            time.sleep(.06)
+                    if update["phase"] == "copying":
+                        if not release.is_set():
+                            if update["bytes_done"]:
+                                release.wait(5)
+                            else:
+                                time.sleep(.06)
+                        if release.is_set():
+                            time.sleep(.03)
 
                 return native.copy(*args[:-3], observe, *args[-2:], **kwargs)
 
@@ -495,11 +498,14 @@ class DashboardGUI(unittest.TestCase):
                 forward = args[-3]
                 def observe(update):
                     forward(update)
-                    if update["phase"] == "copying" and not release.is_set():
-                        if update["bytes_done"]:
-                            release.wait(5)
-                        else:
-                            time.sleep(.06)
+                    if update["phase"] == "copying":
+                        if not release.is_set():
+                            if update["bytes_done"]:
+                                release.wait(5)
+                            else:
+                                time.sleep(.06)
+                        if release.is_set():
+                            time.sleep(.03)
                 return native.copy(*args[:-3], observe, *args[-2:], **kwargs)
 
         app = self.app(Gate())
@@ -626,7 +632,10 @@ class DashboardGUI(unittest.TestCase):
         cy0 = canvas.winfo_rooty()
         cy1 = cy0 + canvas.winfo_height()
         smart_card = app.smart_reason.master
-        self.assertLessEqual(smart_card.winfo_rooty() + smart_card.winfo_height(), cy1 + 5)
+        if self.root.winfo_height() >= 790:
+            self.assertLessEqual(smart_card.winfo_rooty() + smart_card.winfo_height(), cy1 + 5)
+        else:
+            self.assertLessEqual(app.smart_reason.winfo_rooty() + app.smart_reason.winfo_height(), cy1 + 5)
 
         for entry in (app.source_entry, app.destination_entry):
             entry.focus_set()

@@ -176,7 +176,7 @@ jobs:
         run: |
           cmake -S . -B build/ci-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
           cmake --build build/ci-asan --parallel 4
-          ctest --test-dir build/ci-asan --output-on-failure
+          ASAN_OPTIONS=verify_asan_link_order=0 ctest --test-dir build/ci-asan --output-on-failure
 
       - name: Build and test TSan
         run: |
