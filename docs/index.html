@@ -1,258 +1,169 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>TurboTransfer: file transfers that stay small, safe and verified</title>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Open-source C++20 file-transfer engine with a lightweight desktop app for Windows and Linux. Bounded memory, pause and resume, byte-exact verification.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="TurboTransfer — a native file transfer utility for Windows and Linux with adaptive copying, integrity verification and resumable transfers.">
+<meta name="theme-color" content="#101419">
+<title>TurboTransfer — Copy with confidence.</title>
 <style>
-:root{--bg:#e8eef3;--surface:#f6f9fb;--ink:#13293d;--mute:#52677a;--line:#c3d0db;--blue:#1b63d6;--blue-ink:#fff;--amber:#b87400;--green:#12805c;--red:#b83a3a;
---d:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--b:'Instrument Sans','Segoe UI',system-ui,sans-serif;--m:'JetBrains Mono',Consolas,monospace}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1c29;--surface:#16283a;--ink:#e6eef5;--mute:#93a8ba;--line:#2a4056;--blue:#5b9bff;--blue-ink:#0b1a2a;--amber:#f0b445;--green:#4cc79b;--red:#ee7b7b}}
-:root[data-theme=dark]{--bg:#0f1c29;--surface:#16283a;--ink:#e6eef5;--mute:#93a8ba;--line:#2a4056;--blue:#5b9bff;--blue-ink:#0b1a2a;--amber:#f0b445;--green:#4cc79b;--red:#ee7b7b}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--b);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-h1,h2,h3{font-family:var(--d);line-height:1.08;letter-spacing:-.02em}
-h1{font-size:clamp(2.6rem,6vw,4.6rem);font-weight:800}
-h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:700;max-width:20ch}
-h3{font-size:1.2rem;font-weight:700}
-p.lead{font-size:1.2rem;color:var(--mute);max-width:52ch}
-section{padding:88px 0}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
-.logo{font:800 1.25rem var(--d);text-decoration:none;display:flex;align-items:center;gap:9px;margin-right:auto}
-.logo i{width:26px;height:26px;border-radius:7px;background:var(--blue);display:grid;place-items:center}
-.logo i:after{content:"";width:11px;height:11px;border:3px solid var(--blue-ink);border-left:0;border-bottom:0;transform:rotate(45deg) translate(-1px,1px)}
-nav a.l{text-decoration:none;color:var(--mute);font-weight:500;font-size:.95rem}
-nav a.l:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;font:600 1rem var(--b);padding:12px 22px;border-radius:10px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none}
-.btn.p{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
-.btn:hover{filter:brightness(1.08)}
-.btn.s{padding:8px 14px;font-size:.9rem;border-radius:8px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-#theme{width:40px;height:40px;padding:0;justify-content:center;border-color:var(--line)}
-.hero{padding:72px 0 56px}
-.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:center}
-.hero h1{margin-bottom:22px}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
-.rc{font-size:.9rem;color:var(--mute);max-width:46ch}
-.rc b{color:var(--amber)}
-.sim{background:var(--surface);border:1.5px solid var(--ink);border-radius:16px;padding:22px;box-shadow:8px 8px 0 var(--blue)}
-.sim h3{font-size:1rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.sim h3 span{font:500 .78rem var(--m);color:var(--mute)}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-label.f{display:grid;gap:4px;font-size:.82rem;color:var(--mute)}
-select{font:500 .95rem var(--b);padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-.paths{font:400 .8rem var(--m);color:var(--mute);margin:10px 0 6px;word-break:break-all}
-.bar{height:16px;border-radius:8px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
-.bar div{height:100%;width:0;background:var(--blue);transition:background .2s}
-.bar.v div{background:var(--green)}.bar.pz div{background:var(--amber)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.stats div{background:var(--bg);border-radius:9px;padding:9px 11px}
-.stats small{display:block;font-size:.72rem;color:var(--mute)}
-.stats b{font:500 1.02rem var(--m)}
-.mem{margin:4px 0 12px}
-.mem small{font-size:.78rem;color:var(--mute);display:flex;justify-content:space-between}
-svg.g{width:100%;height:64px;background:var(--bg);border-radius:9px;display:block;margin-top:4px}
-.status{font:500 .88rem var(--m);min-height:2.6em;margin-bottom:12px}
-.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ctl label{margin-left:auto;font-size:.9rem;display:flex;gap:6px;align-items:center;cursor:pointer}
-.facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
-.facts div{padding:26px 22px;border-right:1px solid var(--line)}
-.facts div:last-child{border:0}
-.facts b{font:800 2.3rem var(--d);display:block;letter-spacing:-.03em}
-.facts span{color:var(--mute);font-size:.92rem}
-.split{display:grid;grid-template-columns:1fr 1.3fr;gap:56px;align-items:start}
-.feat{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-.feat div{padding:20px 0;border-top:1px solid var(--line)}
-.feat p{color:var(--mute);font-size:.97rem;margin-top:4px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
-.tabs button{font:500 .92rem var(--b);padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;display:grid;grid-template-columns:auto 1fr;gap:10px 36px}
-.panel .k{font:500 .8rem var(--m);color:var(--mute)}
-.panel .v{font:700 1.25rem var(--d)}
-.panel p{grid-column:1/-1;color:var(--mute);font-size:.97rem;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
-.bench{display:grid;gap:12px;margin-top:30px}
-.br{display:grid;grid-template-columns:190px 1fr 110px;gap:14px;align-items:center;font-size:.95rem}
-.br .t{height:26px;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.br .t i{display:block;height:100%;background:var(--blue);width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
-.br.o .t i{background:var(--mute)}
-.br code{font:500 .88rem var(--m);text-align:right}
-.note{color:var(--mute);font-size:.92rem;max-width:70ch;margin-top:20px}
-table{width:100%;border-collapse:collapse;margin-top:28px;font-size:.96rem}
-th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--mute);font-size:.85rem}
-td:first-child{font:500 .9rem var(--m)}
-.tag{font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
-.tag.s{color:var(--green)}.tag.e{color:var(--amber)}
-.dl{background:var(--ink);color:var(--bg);border-radius:20px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:44px}
-.dl h2{max-width:14ch}
-.dl .btn{border-color:var(--bg);color:var(--bg);margin:0 10px 10px 0}
-.dl .btn.p{background:var(--bg);color:var(--ink);border-color:var(--bg)}
-.code{background:color-mix(in srgb,var(--bg) 12%,transparent);border-radius:10px;padding:14px 16px;font:400 .82rem/1.7 var(--m);position:relative;overflow-x:auto;margin-bottom:12px;white-space:pre}
-.code button{position:absolute;top:8px;right:8px;font:500 .75rem var(--b);background:var(--bg);color:var(--ink);border:0;border-radius:6px;padding:4px 9px;cursor:pointer}
-.dl small{opacity:.75;font-size:.85rem}
-.limits{columns:2;gap:40px;margin-top:24px;color:var(--mute);padding-left:20px}
-.limits li{margin-bottom:8px;break-inside:avoid}
-footer{border-top:1px solid var(--line);padding:34px 0;color:var(--mute);font-size:.92rem}
-footer .wrap{display:flex;gap:22px;flex-wrap:wrap;justify-content:space-between}
-@media(max-width:900px){.hero .wrap,.split,.dl{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}.feat{grid-template-columns:1fr}.br{grid-template-columns:1fr 90px}.br .t{grid-column:1/-1;order:3}.dl{padding:32px 24px}.limits{columns:1}nav a.l{display:none}section{padding:60px 0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+:root{color-scheme:dark;--bg:#101419;--panel:#171d24;--panel2:#1d2630;--line:#29333e;--ink:#f3f6f8;--muted:#a5b0bc;--accent:#c6f36a;--green:#a6dd5d;--blue:#89b9ff;--max:1180px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}button,a{ -webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button:disabled{cursor:not-allowed;opacity:.5}::selection{background:var(--accent);color:var(--bg)}.wrap{width:min(var(--max),calc(100% - 64px));margin:auto}.nav{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;background:#101419ed;backdrop-filter:blur(18px)}.nav-inner{height:72px;display:flex;align-items:center;justify-content:space-between;gap:30px}.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.5px;font-size:21px}.mark{width:34px;height:34px;display:grid;place-items:center;background:var(--accent);border-radius:9px;color:#192015;font-size:23px;font-weight:900;font-style:italic;line-height:1}.navlinks{display:flex;gap:28px;align-items:center;font-size:13px;color:var(--muted);font-weight:550}.navlinks a:hover,.footer a:hover{color:var(--accent)}.nav-actions{display:flex;align-items:center;gap:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:8px;padding:12px 19px;font-size:14px;font-weight:700;border:1px solid transparent;transition:background .2s,transform .2s;white-space:nowrap}.btn:hover{transform:translateY(-2px)}.btn-primary{background:var(--accent);color:#182011;box-shadow:0 6px 28px #bdf06218}.btn-primary:hover{background:#daff98}.btn-secondary{background:#ffffff06;border-color:#37424e;color:var(--ink)}.btn-secondary:hover{background:#ffffff10}.small{padding:9px 15px;font-size:13px}.menu{display:none;background:none;border:none;color:var(--ink);font-size:25px}.hero{padding:87px 0 65px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,#28443536,transparent 47%),radial-gradient(ellipse at 6% 80%,#243b5538,transparent 52%)}.hero-grid{display:grid;grid-template-columns: .88fr 1.12fr;gap:55px;align-items:center}.eyebrow{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:10px}.eyebrow::before{content:"";width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 14px #c6f36688}h1{font-size:clamp(45px,5.2vw,76px);line-height:1.02;letter-spacing:-.064em;margin:22px 0 23px;font-weight:780}h1 span{color:var(--accent)}.hero p{font-size:18px;color:var(--muted);max-width:480px;margin:0 0 30px}.cta{display:flex;flex-wrap:wrap;gap:12px}.meta{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;color:#9ca8b5;margin-top:25px}.meta i{width:3px;height:3px;border-radius:50%;background:#687584}.showcase{position:relative;isolation:isolate}.showcase::after{content:"";position:absolute;inset:15% 8%;background:#c2fb5c1c;filter:blur(70px);z-index:-1}.app{background:#171e26;border:1px solid #3b4855;border-radius:14px;box-shadow:0 34px 75px #0008;overflow:hidden;font-size:12px}.appbar{height:47px;padding:0 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#212a33}.appbrand{font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center}.appbrand .mark{width:23px;height:23px;border-radius:6px;font-size:17px}.dots{display:flex;gap:7px}.dots b{display:block;width:8px;height:8px;border-radius:50%;background:#64717e}.appbody{display:grid;grid-template-columns:112px 1fr;min-height:355px}.side{padding:18px 10px;background:#131a21;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.side span{padding:8px 9px;border-radius:6px;color:#8e9baa;font-size:11px;display:flex;gap:6px;align-items:center}.side span:first-child{background:#b4ed6b11;color:var(--accent);border:1px solid #b4ed6b25}.side .status{margin-top:auto;color:#8da1ae;font-size:10px;padding:0 4px;white-space:nowrap}.side .status:before{content:"●";color:var(--green);margin-right:5px}.stage{padding:19px 18px 16px;min-width:0}.stage-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.stage-top strong{font-size:17px;font-weight:750}.state{font-size:10px;color:var(--green);background:#b8eb6914;border:1px solid #b8eb6933;border-radius:20px;padding:3px 9px}.paths{display:grid;gap:7px}.path{display:flex;gap:8px;align-items:center;padding:8px 9px;background:#11181f;border:1px solid var(--line);border-radius:6px;min-width:0}.path label{color:#8291a0;font-size:10px;width:40px;flex-shrink:0}.path b{font:11px ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.progress-top{display:flex;justify-content:space-between;align-items:end;margin-top:17px}.progress-top span{color:#98a5b2;font-size:11px}.progress-top strong{font-size:24px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}.track{height:7px;background:#33404a;border-radius:20px;overflow:hidden;margin:10px 0 12px}.fill{height:100%;width:63%;background:linear-gradient(90deg,#8fc64a,var(--accent));border-radius:inherit;transition:width .35s linear}.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.stat{padding:9px 9px;background:#1c252e;border:1px solid var(--line);border-radius:7px;min-width:0}.stat span{display:block;text-transform:uppercase;font-size:8px;letter-spacing:.07em;color:#8d9baa}.stat strong{display:block;font-size:15px;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums}.chart{height:65px;display:flex;align-items:end;gap:3px;padding:13px 0 0;border-bottom:1px solid #34424c;overflow:hidden;background:repeating-linear-gradient(to top,transparent 0,transparent 17px,#29343b66 18px)}.chart i{flex:1;background:linear-gradient(#b9e76e,#6f9c4240);border-radius:3px 3px 0 0;opacity:.85;min-width:3px}.appfooter{display:flex;align-items:center;justify-content:space-between;margin-top:13px;gap:8px}.verify{font-size:10px;color:#b0ca91;display:flex;align-items:center;gap:4px}.demo-buttons{display:flex;gap:6px}.demo-buttons button{border:1px solid #3f4a55;background:#202b36;color:#dce4ed;border-radius:5px;font-size:10px;padding:6px 10px}.demo-buttons button:first-child{background:var(--accent);color:#182011;border-color:var(--accent);font-weight:700}.demo-note{text-align:center;color:#85929c;font-size:11px;margin-top:13px}.strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#13181e}.strip-inner{display:grid;grid-template-columns:repeat(3,1fr);padding:23px 0;gap:20px}.strip-item{display:flex;gap:13px;align-items:center;padding:0 10px;border-right:1px solid var(--line)}.strip-item:last-child{border:0}.strip-icon{font-size:25px;color:var(--accent);font-family:monospace}.strip-item strong{display:block;font-size:13px;line-height:1.3}.strip-item span{display:block;color:var(--muted);font-size:11px}.section{padding:88px 0}.section.alt{background:#141a20;border-top:1px solid #222b34;border-bottom:1px solid #222b34}.section-head{max-width:710px;margin-bottom:37px}h2{font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.045em;margin:12px 0 14px}h3{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin:0 0 9px}.section-head p,.feature p,.step p,.faq p{color:var(--muted);margin:0;font-size:15px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.feature{background:linear-gradient(145deg,#1b222a,#161c23);border:1px solid var(--line);padding:24px;border-radius:12px;transition:border .2s}.feature:hover{border-color:#647752}.feature-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;background:#c6f36a13;border:1px solid #c6f36a25;color:var(--accent);font-size:21px;margin-bottom:20px}.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.step{position:relative;padding:0 25px 0 0}.step:not(:last-child):before{content:"";height:1px;position:absolute;top:20px;left:55px;right:15px;background:linear-gradient(90deg,var(--accent),#3b4b38)}.num{width:42px;height:42px;display:grid;place-items:center;border:1px solid #b7ec6b55;color:var(--accent);border-radius:50%;font:700 13px ui-monospace,monospace;background:#1c2a20;margin-bottom:19px}.download-panel{border:1px solid #405140;background:radial-gradient(ellipse at 100% 0,#35472b80,transparent 65%),#1a222a;border-radius:18px;padding:40px;display:grid;grid-template-columns:1fr .85fr;gap:40px;align-items:center}.download-panel h2{margin-top:0}.download-panel p{color:var(--muted);margin-bottom:0}.select-label{font-size:12px;color:var(--muted);margin-bottom:9px}.platforms{display:flex;gap:8px;margin-bottom:14px}.platform{flex:1;background:#151c23;color:#a9b5c1;border:1px solid #3b4855;padding:11px;border-radius:7px;font-size:13px;font-weight:650}.platform[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#c6f36a10}.download-panel .btn{width:100%}.download-hint{font-size:12px;color:var(--muted);margin-top:10px}.faq-layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:70px}.faq details{border-bottom:1px solid var(--line);padding:16px 0}.faq details:first-child{border-top:1px solid var(--line)}summary{list-style:none;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:15px;font-weight:650;gap:15px}summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--accent);font-size:20px}details[open] summary:after{content:"−"}details p{margin-top:10px!important;padding-right:15px}.footer{border-top:1px solid var(--line);padding:31px 0 35px;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.foot-links{display:flex;gap:22px;flex-wrap:wrap}.foot .brand{font-size:15px;color:var(--ink)}.foot .mark{width:25px;height:25px;font-size:18px}.foot p{margin:7px 0 0}section{scroll-margin-top:90px}
+@media(max-width:980px){.hero-grid{gap:30px;grid-template-columns:1fr 1fr}.navlinks{gap:17px}.appbody{grid-template-columns:80px 1fr}.side span{font-size:10px;padding:7px 4px}.stage{padding:14px 11px}.stat{padding:7px 5px}.stat strong{font-size:12px}.wrap{width:calc(100% - 44px)}.features{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.nav-inner{height:64px}.navlinks{position:absolute;left:0;right:0;top:64px;display:none;background:#171e25;border-bottom:1px solid var(--line);padding:20px 24px;flex-direction:column;align-items:flex-start}.navlinks.open{display:flex}.menu{display:block}.nav-actions .btn-secondary{display:none}.hero{padding:55px 0 40px}.hero-grid{grid-template-columns:1fr;gap:40px}.hero p{font-size:16px}.hero h1{font-size:clamp(48px,9vw,70px)}.showcase{max-width:550px;width:100%;margin:auto}.appbody{grid-template-columns:100px 1fr}.stage{padding:17px 15px}.side span{font-size:11px}.stat strong{font-size:14px}.strip-item{padding:0;border:0;flex-direction:column;align-items:start;gap:7px}.strip-item span{font-size:10px}.section{padding:65px 0}.download-panel{grid-template-columns:1fr;gap:25px;padding:28px}.workflow{grid-template-columns:1fr 1fr;gap:25px}.step:not(:last-child):before{display:none}.faq-layout{grid-template-columns:1fr;gap:20px}.faq-layout .section-head{margin-bottom:0}}@media(max-width:420px){.wrap{width:calc(100% - 32px)}.brand{font-size:18px}.nav-actions{gap:6px}.small{padding:8px 11px}.appbody{grid-template-columns:1fr}.side{display:none}.stage{padding:15px 13px}.features{grid-template-columns:1fr}.cta{gap:8px}.cta .btn{padding:12px 15px}.strip-inner{gap:10px}.strip-item strong{font-size:12px}.strip-item span{font-size:10px}.appfooter{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Keep the navigation compact before the desktop links run out of space. */
+@media (min-width:761px) and (max-width:980px){
+  .nav-inner{gap:12px}.navlinks{gap:13px}.nav-actions{gap:7px}
+  .nav-actions .btn-secondary{display:none}.navlinks a{white-space:nowrap}
+}
+@media(min-width:761px) and (max-width:890px){
+  .hero-grid{grid-template-columns:1fr;gap:35px}
+  .showcase{width:min(100%,620px);margin:auto}
+  .appbody{grid-template-columns:112px 1fr}
+}
+@media(max-width:360px){
+  .nav-inner{gap:7px}.brand{font-size:16px;gap:6px}.mark{width:28px;height:28px}
+  .nav-actions .small{font-size:11px;padding:8px}.nav-actions{gap:4px}
+  .strip-inner{grid-template-columns:1fr}.strip-item{flex-direction:row;align-items:center}
+  .workflow{grid-template-columns:1fr}.download-panel{padding:20px}
+}
+.install-link{display:inline-block;margin-top:12px;color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-<a class="logo" href="#top"><i></i>TurboTransfer</a>
-<a class="l" href="#how">How it works</a><a class="l" href="#devices">Devices</a><a class="l" href="#bench">Benchmarks</a><a class="l" href="#download">Download</a>
-<button class="btn s" id="theme" aria-label="Switch between light and dark theme">◐</button>
-</div></nav>
-
-<header class="hero" id="top"><div class="wrap">
-<div>
-<h1>Copy big files without big memory.</h1>
-<p class="lead">TurboTransfer is an open-source C++20 transfer engine with a light desktop app for Windows and Linux. It pauses, resumes and checks every byte, using about 6 to 13 MiB of RAM.</p>
-<div class="cta"><a class="btn p" href="#download">Download v1.0.0-rc.2</a><a class="btn" href="https://github.com/ASWINa1636/TurboTransfer">View on GitHub</a></div>
-<p class="rc"><b>Release candidate.</b> CI and local acceptance tests pass. Clean-machine Windows, bare-metal Linux and more external-drive testing are still open.</p>
-</div>
-
-<div class="sim" aria-label="Interactive transfer simulator">
-<h3>Try a transfer <span>simulation, 20× speed</span></h3>
-<div class="row">
-<label class="f">Destination drive<select id="dev"><option value="nvme">NVMe SSD (internal)</option><option value="usb">USB flash drive</option></select></label>
-<label class="f">File size<select id="size"><option value="10">10 GiB</option><option value="2">2 GiB</option><option value="40">40 GiB</option></select></label>
-</div>
-<div class="paths">D:\footage\wedding-raw.mov → <span id="dst">E:\backup\</span></div>
-<div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
-<div class="stats"><div><small>Progress</small><b id="pct">0%</b></div><div><small>Speed</small><b id="spd">0 MiB/s</b></div><div><small>Chunk size</small><b id="chunk">4096 KiB</b></div></div>
-<div class="mem"><small><span>Memory used by the engine</span><b id="rss" style="font-family:var(--m);font-weight:500;color:var(--ink)">0 MiB</b></small>
-<svg class="g" id="graph" viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Memory graph, flat during the transfer"><polyline id="naive" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 4" points=""/><polyline id="line" fill="none" stroke="var(--blue)" stroke-width="2.5" points=""/></svg>
-<small><span>Solid: TurboTransfer. Dashed: a copy that loads the whole file (illustration).</span></small></div>
-<div class="status" id="status" aria-live="polite">Ready. Pick a drive and press Start.</div>
-<div class="ctl">
-<button class="btn p s" id="go">Start</button><button class="btn s" id="pause" disabled>Pause</button><button class="btn s" id="cancel" disabled>Cancel</button>
-<label><input type="checkbox" id="verify" checked> Verify contents</label>
-</div>
-</div>
-</div></header>
-
-<div class="wrap"><div class="facts">
-<div><b data-n="63" data-s="/63">0</b><span>sustained local transfers verified by SHA-256</span></div>
-<div><b data-n="10" data-s=" GiB">0</b><span>largest benchmark file, with flat native memory</span></div>
-<div><b data-n="31" data-s="/31">0</b><span>native tests passing on Windows and Linux</span></div>
-<div><b data-n="6" data-s="">0</b><span>transfer strategies, buffered by default</span></div>
-</div></div>
-
-<section id="how"><div class="wrap split">
-<div><h2>Built to be boring in the right places.</h2><p class="lead" style="margin-top:18px">File bytes never pass through Python. The native engine writes in order, flushes on purpose and refuses to overwrite what is already there.</p></div>
-<div class="feat">
-<div><h3>Bounded memory</h3><p>One reusable chunk buffer. Peak native memory stays near 6 to 13 MiB from 256 MiB up to 10 GiB.</p></div>
-<div><h3>Pause and resume</h3><p>Single-file pauses save a checked checkpoint, so a transfer continues with its original settings.</p></div>
-<div><h3>Byte-exact verification</h3><p>Turn on Verify file contents to compare source and destination after the copy, before it reports success.</p></div>
-<div><h3>Safe destinations</h3><p>Data lands in a staging file beside the target and is published without replacing an existing file. Cancel cleans up.</p></div>
-<div><h3>Smart device setup</h3><p>Reads source and destination metadata, then picks conservative settings. Override them, or reset to automatic.</p></div>
-<div><h3>Works offline</h3><p>No account, no cloud. Local history in SQLite, dark and light themes, and a command line for scripts.</p></div>
+<header class="nav"><div class="wrap nav-inner"><a class="brand" href="#home" aria-label="TurboTransfer home"><span class="mark" aria-hidden="true">↯</span>TurboTransfer</a><nav class="navlinks" id="navlinks" aria-label="Main navigation"><a href="#features">Features</a><a href="#workflow">How it works</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav><div class="nav-actions"><a class="btn btn-secondary small" data-link="repo" href="https://github.com/ASWINa1636/TurboTransfer">GitHub ↗</a><a class="btn btn-primary small" href="#download">Get started</a><button class="menu" id="menu" type="button" aria-controls="navlinks" aria-expanded="false" aria-label="Toggle navigation">☰</button></div></div></header>
+<main id="home">
+<section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Open-source file transfer utility</div><h1>Move files.<br><span>Not your worries.</span></h1><p>A native copy engine built to handle large files, slow drives and interrupted transfers. Get more control over every byte you move.</p><div class="cta"><a class="btn btn-primary" href="#download">↓ &nbsp; Get TurboTransfer</a><a class="btn btn-secondary" data-link="repo" href="https://github.com/ASWINa1636/TurboTransfer">View source ↗</a></div><div class="meta"><span>Windows &amp; Linux</span><i></i><span>C++20 native engine</span><i></i><span>Python desktop UI</span><i></i><span>Apache-2.0</span></div></div>
+<div class="showcase"><div class="app" aria-label="Interactive demonstration of the transfer interface"><div class="appbar"><div class="appbrand"><span class="mark" aria-hidden="true">↯</span>TurboTransfer</div><div class="dots" aria-hidden="true"><b></b><b></b><b></b></div></div><div class="appbody"><aside class="side" aria-hidden="true"><span>⇄ &nbsp; Transfers</span><span>◷ &nbsp; History</span><span>▣ &nbsp; Devices</span><span>⚙ &nbsp; Settings</span><div class="status">Engine ready</div></aside><div class="stage"><div class="stage-top"><strong>File transfer</strong><span class="state" id="state" role="status" aria-live="polite">Ready to preview</span></div><div class="paths"><div class="path"><label>From</label><b>Projects / backup.tar</b></div><div class="path"><label>To</label><b>External USB / Backup</b></div></div><div class="progress-top"><span id="transferred">1.26 of 2.00 GiB</span><strong id="percentage">63%</strong></div><div class="track" role="progressbar" id="progress" aria-valuenow="63" aria-valuemin="0" aria-valuemax="100" aria-label="Simulated transfer progress"><div class="fill" id="fill"></div></div><div class="stats"><div class="stat"><span>Speed</span><strong id="speed">—</strong></div><div class="stat"><span>Time left</span><strong id="eta">—</strong></div><div class="stat"><span>Files</span><strong id="files">0 / 1</strong></div></div><div class="chart" id="chart" aria-hidden="true"></div><div class="appfooter"><div class="verify">✓ &nbsp; Integrity check enabled</div><div class="demo-buttons"><button type="button" id="toggle">Run preview</button><button type="button" id="reset">Reset</button></div></div></div></div></div><div class="demo-note">Interactive simulation · accelerated 8× · no files are accessed</div></div></div></section>
+<div class="strip"><div class="wrap strip-inner"><div class="strip-item"><span class="strip-icon" aria-hidden="true">⇄</span><div><strong>Adaptive copying</strong><span>Storage-aware strategies</span></div></div><div class="strip-item"><span class="strip-icon" aria-hidden="true">✓</span><div><strong>Integrity verification</strong><span>Check the copied contents</span></div></div><div class="strip-item"><span class="strip-icon" aria-hidden="true">↻</span><div><strong>Resumable transfers</strong><span>Continue supported interrupted jobs</span></div></div></div></div>
+<section class="section" id="features"><div class="wrap"><div class="section-head"><div class="eyebrow">Built for everyday storage</div><h2>More than a copy button.</h2><p>TurboTransfer combines a native transfer backend with a straightforward desktop interface to make file operations easier to manage.</p></div><div class="features">
+<article class="feature"><div class="feature-icon" aria-hidden="true">↯</div><h3>Native performance</h3><p>A C++20 engine uses efficient file I/O and transfer strategies designed around actual storage behavior.</p></article>
+<article class="feature"><div class="feature-icon" aria-hidden="true">▣</div><h3>Storage-aware planning</h3><p>Choose transfer settings based on device capabilities and measured profiles, rather than assuming one strategy fits every drive.</p></article>
+<article class="feature"><div class="feature-icon" aria-hidden="true">✓</div><h3>Verified copies</h3><p>Optional content verification helps detect integrity issues before treating a transfer as successful.</p></article>
+<article class="feature"><div class="feature-icon" aria-hidden="true">↻</div><h3>Pause and resume</h3><p>Checkpoint-supported transfers can continue from saved progress instead of starting over where supported.</p></article>
+<article class="feature"><div class="feature-icon" aria-hidden="true">▤</div><h3>Files and folders</h3><p>Copy individual files or directory trees, with progress and transfer history available in one place.</p></article>
+<article class="feature"><div class="feature-icon" aria-hidden="true">⌁</div><h3>Clear transfer telemetry</h3><p>Monitor progress, throughput, estimated time remaining and completion status from the desktop interface.</p></article>
 </div></div></section>
-
-<section id="devices" style="padding-top:0"><div class="wrap">
-<h2>It looks at your drives before it copies.</h2>
-<p class="lead" style="margin-top:14px">Choose a storage type to see how TurboTransfer classifies it and which chunk size it starts with.</p>
-<div class="tabs" role="tablist" id="tabs"></div>
-<div class="panel" id="panel" role="tabpanel"></div>
-</div></section>
-
-<section id="bench" style="padding-top:0"><div class="wrap">
-<h2>Honest numbers, with the loser included.</h2>
-<p class="lead" style="margin-top:14px">Local NVMe, 10 GiB, throughput in MiB/s. Robocopy /J was fastest in this run.</p>
-<div class="bench" id="benchRows"></div>
-<p class="note">Results are specific to the tested hardware, filesystem and cache state. On a physical exFAT USB drive, buffered and direct strategies differed by under 5% (about 17 MiB/s), so buffered stays the default. Verified runs do extra reading and are not directly comparable to copy-only runs.</p>
-</div></section>
-
-<section style="padding-top:0"><div class="wrap">
-<h2>Six strategies, one safe default.</h2>
-<table><thead><tr><th>Strategy</th><th>Status</th><th>What it does</th></tr></thead><tbody>
-<tr><td>buffered</td><td><span class="tag s">Default</span></td><td>Reusable chunk buffer, local staging, checked flush and close.</td></tr>
-<tr><td>preallocate</td><td><span class="tag s">Opt-in</span></td><td>Reserves disk space first, then writes with buffering.</td></tr>
-<tr><td>kernel</td><td><span class="tag s">Opt-in</span></td><td>Uses NtCopyFileChunk or sendfile, falls back safely.</td></tr>
-<tr><td>async</td><td><span class="tag e">Experimental</span></td><td>Ordered asynchronous writes, drained before the end.</td></tr>
-<tr><td>pipeline</td><td><span class="tag e">Experimental</span></td><td>Two-slot reader and writer double buffering.</td></tr>
-<tr><td>direct</td><td><span class="tag e">Experimental</span></td><td>Bypasses the OS cache with sector-alignment checks.</td></tr>
-</tbody></table></div></section>
-
-<section id="download" style="padding-top:0"><div class="wrap"><div class="dl">
-<div><h2>Get v1.0.0-rc.2</h2><p style="margin:16px 0 24px;opacity:.85">Windows 11 x64 and Linux x86_64. Verify the checksum before you run it.</p>
-<a class="btn p" href="https://github.com/ASWINa1636/TurboTransfer/releases/download/v1.0.0-rc.2/TurboTransfer-1.0.0-rc.2-win-x64.exe">Windows .exe</a>
-<a class="btn" href="https://github.com/ASWINa1636/TurboTransfer/releases/download/v1.0.0-rc.2/turbotransfer-1.0.0-rc.2-linux-x86_64.tar.gz">Linux .tar.gz</a>
-<a class="btn" href="https://github.com/ASWINa1636/TurboTransfer/releases/download/v1.0.0-rc.2/SHA256SUMS.txt">SHA256SUMS</a>
-<p><small>Linux needs CPython 3.12, Tkinter and the C++ runtime. macOS and ARM64 are not supported yet.</small></p></div>
-<div>
-<div class="code"><button data-copy>Copy</button>Get-FileHash .\TurboTransfer-1.0.0-rc.2-win-x64.exe -Algorithm SHA256</div>
-<div class="code"><button data-copy>Copy</button>tar -xzf turbotransfer-1.0.0-rc.2-linux-x86_64.tar.gz
-cd turbotransfer-1.0.0-rc.2-linux-x86_64
-./install.sh --prefix "$HOME/.local"</div>
-<div class="code"><button data-copy>Copy</button>turbobatch C:\data\large.bin E:\backup\large.bin --verify --resume</div>
-</div></div></div></section>
-
-<section style="padding-top:0"><div class="wrap">
-<h2>What it does not do yet.</h2>
-<ul class="limits">
-<li>It keeps file bytes and folder structure only. Timestamps, ACLs, ownership and alternate data streams are not preserved.</li>
-<li>Verified completion means checked flush and close with no-replace publishing. It is not a guarantee against power loss or hardware failure.</li>
-<li>It is a transfer tool, not a backup or disaster-recovery system.</li>
-<li>Folder transfers pause in place. Only single-file pauses survive a restart.</li>
-</ul></div></section>
-
-<footer><div class="wrap"><span>TurboTransfer is released under the Apache License 2.0.</span>
-<span><a href="https://github.com/ASWINa1636/TurboTransfer/issues">Report a bug</a> · <a href="https://github.com/ASWINa1636/TurboTransfer/blob/main/docs/ARCHITECTURE.md">Architecture</a> · <a href="https://github.com/ASWINa1636">Developer</a></span></div></footer>
-
+<section class="section alt" id="workflow"><div class="wrap"><div class="section-head"><div class="eyebrow">Transfer workflow</div><h2>Designed to protect your data.</h2><p>From planning to publication, each stage has a specific responsibility.</p></div><div class="workflow"><article class="step"><div class="num">01</div><h3>Plan</h3><p>Choose the source, destination and transfer options.</p></article><article class="step"><div class="num">02</div><h3>Copy</h3><p>Transfer data into a staging destination with progress reporting.</p></article><article class="step"><div class="num">03</div><h3>Check</h3><p>Apply enabled verification and finalization checks.</p></article><article class="step"><div class="num">04</div><h3>Finish</h3><p>Publish the completed copy and report the outcome.</p></article></div></div></section>
+<section class="section" id="download"><div class="wrap download-panel"><div><h2>Ready for your next transfer?</h2><p>Find official release candidates, source code and release notes on GitHub. Choose your platform to see the relevant download instructions.</p></div><div><div class="select-label">Your platform</div><div class="platforms" aria-label="Select platform"><button type="button" class="platform" data-platform="windows" aria-pressed="true">⊞ &nbsp; Windows</button><button type="button" class="platform" data-platform="linux" aria-pressed="false">⌘ &nbsp; Linux</button></div><a class="btn btn-primary" data-link="releases" href="https://github.com/ASWINa1636/TurboTransfer/releases" id="download-link">Browse GitHub releases ↗</a><div class="download-hint" id="platform-hint">See GitHub Releases for the Windows x64 installer and release notes.</div><a class="install-link" data-link="install" href="https://github.com/ASWINa1636/TurboTransfer#download">Installation instructions ↗</a></div></div></section>
+<section class="section alt" id="faq"><div class="wrap faq-layout"><div class="section-head"><div class="eyebrow">Common questions</div><h2>Know before you copy.</h2></div><div class="faq"><details><summary>Will TurboTransfer make every drive faster?</summary><p>No. Real throughput depends on the storage device, filesystem, workload and connection. TurboTransfer aims to select appropriate copy strategies and improve transfer control, not exceed hardware limits.</p></details><details><summary>Can I resume an interrupted copy?</summary><p>Supported jobs can use saved checkpoints when resume is enabled and the source and destination still satisfy the recovery requirements.</p></details><details><summary>Is verification mandatory?</summary><p>Content verification is an option. Enabling it provides an extra integrity check, although the time needed varies with the workload and storage hardware.</p></details><details><summary>Where can I report bugs or contribute?</summary><p>Open an issue or review the source and contribution information on the <a data-link="repo" href="https://github.com/ASWINa1636/TurboTransfer" style="color:var(--accent)">GitHub repository</a>.</p></details></div></div></section>
+</main>
+<footer class="footer"><div class="wrap foot"><div><a class="brand" href="#home"><span class="mark" aria-hidden="true">↯</span>TurboTransfer</a><p>Developed by Aswin A.</p></div><div class="foot-links"><a data-link="repo" href="https://github.com/ASWINa1636/TurboTransfer">Source code</a><a data-link="issues" href="https://github.com/ASWINa1636/TurboTransfer/issues">Report an issue</a><a href="https://aswina1636.github.io/">Developer portfolio</a><a href="#home">Back to top ↑</a></div></div></footer>
 <script>
-const $=s=>document.querySelector(s);
-// theme
-const root=document.documentElement;
-$('#theme').onclick=()=>{const dark=matchMedia('(prefers-color-scheme:dark)').matches;const cur=root.dataset.theme||(dark?'dark':'light');root.dataset.theme=cur==='dark'?'light':'dark'};
-// counters
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const n=+e.target.dataset.n,s=e.target.dataset.s;let t0;const f=t=>{t0??=t;const k=Math.min((t-t0)/900,1);e.target.textContent=Math.round(n*k)+(k===1?s:'');if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}));
-document.querySelectorAll('[data-n]').forEach(el=>io.observe(el));
-// copy
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const txt=b.parentElement.innerText.replace(/^Copy\n?/,'').trim();try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)});
-// devices
-const DEV=[['NVMe SSD','nvme_ssd','4096 KiB','Fast internal flash. Large chunks keep the drive busy.'],['SATA SSD','sata_ssd','4096 KiB','Internal flash over SATA. Uses the larger chunk size.'],['Internal HDD','internal_hdd','4096 KiB','Spinning disk. Sequential writes with the larger chunk size.'],['USB flash','usb_flash','1024 KiB','Removable flash. Smaller chunks and conservative buffering.'],['External USB SSD','usb_ssd','1024 KiB','External flash over USB. Conservative defaults apply.'],['External HDD','external_hdd','1024 KiB','External spinning disk. Conservative defaults apply.'],['Network storage','network','1024 KiB','Latency varies, so chunks stay small.'],['Unknown','unknown','1024 KiB','If a USB device does not report reliable metadata, TurboTransfer will not guess it is flash.']];
-const tabs=$('#tabs'),panel=$('#panel');
-DEV.forEach((d,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=d[0];b.onclick=()=>pick(i);tabs.append(b)});
-function pick(i){[...tabs.children].forEach((b,j)=>b.setAttribute('aria-selected',i===j));const d=DEV[i];panel.innerHTML=`<span class="k">Classified as</span><span class="v" style="font-family:var(--m);font-size:1rem">${d[1]}</span><span class="k">Default chunk</span><span class="v">${d[2]}</span><p>${d[3]}</p>`}
-pick(0);
-// bench
-const B=[['Robocopy /J',146.21,1],['TurboTransfer buffered 4 MiB',139.88],['TurboTransfer buffered 1 MiB',136.06],['Robocopy',128.77,1],['TurboTransfer verified 4 MiB',128.05],['TurboTransfer V1',107.22]];
-$('#benchRows').innerHTML=B.map(b=>`<div class="br ${b[2]?'o':''}"><span>${b[0]}</span><div class="t"><i data-w="${b[1]/146.21*100}"></i></div><code>${b[1].toFixed(2)}</code></div>`).join('');
-new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.br i').forEach(i=>i.style.width=i.dataset.w+'%');o.disconnect()}})).observe($('#benchRows'));
-// simulator
-const S={pct:0,state:'idle',phase:'copy',pts:[],t:0};let timer;
-const dev=$('#dev'),size=$('#size'),verify=$('#verify');
-const cfg=()=>dev.value==='nvme'?{mib:136,chunk:4096,rss:9.09,dst:'E:\\backup\\'}:{mib:17,chunk:1024,rss:6.09,dst:'F:\\usb-drive\\'};
-function setUI(){const c=cfg();$('#chunk').textContent=c.chunk+' KiB';$('#dst').textContent=c.dst}
-dev.onchange=()=>{setUI();if(S.state==='idle'||S.state==='done')reset()};size.onchange=()=>{if(S.state==='idle'||S.state==='done')reset()};
-function reset(msg){clearInterval(timer);S.pct=0;S.state='idle';S.phase='copy';S.pts=[];S.t=0;draw(0,0,0);$('#bar').className='bar';$('#go').textContent='Start';$('#go').disabled=false;$('#pause').disabled=true;$('#pause').textContent='Pause';$('#cancel').disabled=true;dev.disabled=size.disabled=false;$('#status').textContent=msg||'Ready. Pick a drive and press Start.'}
-function draw(p,speed,rss){$('#fill').style.width=p+'%';$('#bar').setAttribute('aria-valuenow',Math.round(p));$('#pct').textContent=Math.floor(p)+'%';$('#spd').textContent=speed.toFixed(0)+' MiB/s';$('#rss').textContent=rss.toFixed(1)+' MiB';
- const n=S.pts.length;$('#line').setAttribute('points',S.pts.map((v,i)=>`${i/Math.max(n-1,1)*300},${60-v/32*56}`).join(' '));
- $('#naive').setAttribute('points',n>1?S.pts.map((v,i)=>`${i/(n-1)*300},${60-(i/(n-1))*52}`).join(' '):'')}
-function tick(){if(S.state!=='run')return;const c=cfg(),total=+size.value*1024,step=c.mib*20*.1;
- const ver=S.phase==='verify',sp=ver?c.mib*1.6:c.mib*(.92+Math.random()*.16);
- S.t++;const inc=sp*20*.1/total*100;S.pct+=inc;
- const rss=c.rss+(verify.checked?3.96:0)*(ver?1:.0)+Math.random()*.02;S.pts.push(rss);if(S.pts.length>120)S.pts.shift();
- if(S.pct>=100){if(!ver&&verify.checked){S.phase='verify';S.pct=0;$('#bar').className='bar v';$('#status').textContent='Copy finished. Comparing every byte of source and destination…';return}
-  S.pct=100;S.state='done';clearInterval(timer);draw(100,0,rss);$('#bar').className='bar v';$('#status').textContent=verify.checked?'Verified. Contents match. File published without replacing anything.':'Copied and published. Contents were not verified.';$('#go').textContent='Run again';$('#go').disabled=false;$('#pause').disabled=true;$('#cancel').disabled=true;dev.disabled=size.disabled=false;return}
- draw(S.pct,sp,rss);if(!ver)$('#status').textContent=`Copying to staging file .turbo-partial in ${c.dst}`}
-$('#go').onclick=()=>{if(S.state==='done')reset();S.state='run';S.phase='copy';S.pts=[];S.pct=0;$('#bar').className='bar';$('#status').textContent='Starting…';$('#go').disabled=true;$('#pause').disabled=false;$('#cancel').disabled=false;dev.disabled=size.disabled=true;clearInterval(timer);timer=setInterval(tick,100)};
-$('#pause').onclick=()=>{if(S.state==='run'){S.state='pause';$('#bar').className='bar pz';$('#pause').textContent='Resume';$('#status').textContent='Paused. Checkpoint saved. Resume continues with the same settings.'}else if(S.state==='pause'){S.state='run';$('#bar').className='bar'+(S.phase==='verify'?' v':'');$('#pause').textContent='Pause'}};
-$('#cancel').onclick=()=>reset('Cancelled. Partial staging data and its checkpoint were removed.');
-setUI();draw(0,0,0);
+"use strict";
+// Official repository; update this constant only if the project moves.
+const REPOSITORY = "https://github.com/ASWINa1636/TurboTransfer";
+const destinations = {
+  repo: REPOSITORY,
+  releases: REPOSITORY + "/releases",
+  issues: REPOSITORY + "/issues",
+  install: REPOSITORY + "#download"
+};
+document.querySelectorAll("[data-link]").forEach(link => {
+  const url = destinations[link.dataset.link];
+  if (url) link.href = url;
+});
+const $ = id => document.getElementById(id);
+const menu = $("menu"), links = $("navlinks");
+function closeMenu(returnFocus = false) {
+  const wasOpen = menu.getAttribute("aria-expanded") === "true";
+  links.classList.remove("open");
+  menu.setAttribute("aria-expanded", "false");
+  if (wasOpen && returnFocus) menu.focus();
+}
+menu.addEventListener("click", () => {
+  const open = links.classList.toggle("open");
+  menu.setAttribute("aria-expanded", String(open));
+});
+links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => closeMenu()));
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeMenu(true);
+});
+document.addEventListener("click", event => {
+  if (!links.contains(event.target) && !menu.contains(event.target)) closeMenu();
+});
+window.matchMedia("(min-width: 761px)").addEventListener("change", event => {
+  if (event.matches) closeMenu();
+});
+const platformButtons = [...document.querySelectorAll(".platform")];
+function choosePlatform(platform) {
+  platformButtons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.platform === platform)));
+  // GitHub hosts release assets together; do not invent platform-specific URLs.
+  $("download-link").textContent = "Browse GitHub releases ↗";
+  $("platform-hint").textContent = platform === "linux"
+    ? "Check each release for Linux assets and source-build instructions."
+    : "See GitHub Releases for the Windows x64 installer and release notes.";
+}
+platformButtons.forEach(b => b.addEventListener("click", () => choosePlatform(b.dataset.platform)));
+const platform = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
+if (platform.includes("linux") && !/android/i.test(navigator.userAgent)) choosePlatform("linux");
+
+// Browser-only transfer illustration, accelerated 8×. No local files are accessed.
+const TOTAL_MIB = 2048;
+const START_PERCENT = 63;
+const TIME_SCALE = 8;
+const TICK_MS = 250;
+const samples = [20,35,56,43,68,63,74,57,82,65,79,89,62,74,77,52,81,70,82,68,86,73,88,78,69,83,76,84,70,92,81,77,94,69,80,88];
+const bars = samples.map(height => {
+  const bar = document.createElement("i");
+  bar.style.height = height + "%";
+  $("chart").appendChild(bar);
+  return bar;
+});
+let copiedMiB = TOTAL_MIB * START_PERCENT / 100;
+let timer = null, state = "idle", rate = 23.5, lastTick = 0;
+function render() {
+  const percentage = state === "complete" ? 100 : Math.min(99, Math.floor(copiedMiB / TOTAL_MIB * 100));
+  $("percentage").textContent = percentage + "%";
+  $("fill").style.width = (copiedMiB / TOTAL_MIB * 100) + "%";
+  $("progress").setAttribute("aria-valuenow", String(percentage));
+  $("transferred").textContent = (copiedMiB / 1024).toFixed(2) + " of 2.00 GiB";
+  $("files").textContent = state === "complete" ? "1 / 1" : "0 / 1";
+  $("speed").textContent = state === "running" ? rate.toFixed(1) + " MiB/s" : "—";
+  const seconds = Math.ceil((TOTAL_MIB - copiedMiB) / rate);
+  $("eta").textContent = state === "complete" ? "Done" : state === "running" ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2,"0") : "—";
+  const labels = {idle:["Ready to preview","Run preview"],running:["Simulating copy","Pause"],paused:["Paused","Resume"],complete:["Preview complete","Replay"]};
+  if ($("state").textContent !== labels[state][0]) $("state").textContent = labels[state][0];
+  if ($("toggle").textContent !== labels[state][1]) $("toggle").textContent = labels[state][1];
+}
+function stop(nextState) {
+  if (timer !== null) clearInterval(timer);
+  timer = null;
+  state = nextState;
+  render();
+}
+function reset() {
+  copiedMiB = TOTAL_MIB * START_PERCENT / 100;
+  rate = 23.5;
+  bars.forEach((bar,i) => {bar.style.height = samples[i] + "%";});
+  stop("idle");
+}
+function tick() {
+  if (state !== "running") return;
+  const now = performance.now();
+  const elapsed = Math.min((now - lastTick) / 1000, 1);
+  lastTick = now;
+  rate = 20 + Math.random() * 7;
+  copiedMiB = Math.min(TOTAL_MIB, copiedMiB + rate * elapsed * TIME_SCALE);
+  bars.forEach((bar,i) => {bar.style.height = (30 + Math.sin(i * 0.6 + copiedMiB / TOTAL_MIB * 100) * 15 + Math.random() * 45) + "%";});
+  if (copiedMiB >= TOTAL_MIB) {
+    stop("complete");
+  } else {
+    render();
+  }
+}
+$("toggle").addEventListener("click", () => {
+  if (state === "running") { stop("paused"); return; }
+  if (state === "complete") reset();
+  state = "running";
+  lastTick = performance.now();
+  timer = setInterval(tick, TICK_MS);
+  render();
+});
+$("reset").addEventListener("click", reset);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state === "running") stop("paused");
+});
+render();
 </script>
 </body>
 </html>
